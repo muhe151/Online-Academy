@@ -1,0 +1,29 @@
+# API reference (current)
+
+Base URL: `http://localhost:5000/api`. JSON request and response bodies. Protected endpoints require `Authorization: Bearer <JWT>`.
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| GET | `/health` | Public | Process health check |
+| POST | `/auth/register` | Public | Create student account (`name`, `email`, `password`, optional `country`, `language`) |
+| POST | `/auth/login` | Public | Verify credentials and return short-lived JWT (`email`, `password`) |
+| GET | `/auth/me` | Authenticated | Read current account |
+| GET | `/courses` | Public | List published courses; filters: `category`, `language`, `level`, `maxPrice` |
+| GET | `/courses/:id` | Public | Read a published course |
+| POST | `/courses` | Teacher/admin | Create a course; teacher-created courses remain unpublished pending admin review |
+| POST | `/courses/enrollment/:id` | Authenticated | Enroll in a free published course; paid course returns HTTP 402 |
+| GET | `/platform/dashboard` | Authenticated | Role-specific student, teacher, or admin overview |
+| POST | `/platform/teachers/apply` | Student | Submit qualifications for admin review |
+| PATCH | `/platform/admin/teachers/:id` | Admin | Approve or reject a teacher application |
+| PATCH | `/platform/admin/courses/:id` | Admin | Approve or reject a teacher course proposal |
+| POST | `/platform/payments` | Student | Create pending manual bank-transfer payment |
+| PATCH | `/platform/admin/payments/:id` | Admin | Verify/reject payment; approval activates enrollment |
+| POST | `/platform/courses/:id/topics/:lessonId/pdf` | Course teacher/admin | Attach/replace a PDF on a course topic (20 MB maximum) |
+| GET | `/platform/materials/:filename` | Enrolled student, course teacher, admin | Stream an authorized PDF |
+| POST | `/courses/:id/lessons` | Course teacher/admin | Add a named topic with a validated YouTube lesson URL |
+| POST | `/platform/classrooms` | Teacher/admin | Schedule a classroom |
+| GET | `/platform/classrooms` | Authenticated | List classes available to the current role |
+| POST | `/platform/classrooms/:id/token` | Enrolled student, assigned teacher, admin | Mint a short-lived LiveKit token (requires provider configuration) |
+| GET | `/platform/chat/history` | Authenticated | Read recent persisted public-lounge messages |
+
+Bank-transfer verification is manual. Other provider checkout/webhooks, moderation controls, and assessment CRUD are not yet implemented.

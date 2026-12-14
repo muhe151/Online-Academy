@@ -1,0 +1,2 @@
+import mongoose from 'mongoose';
+const schema=new mongoose.Schema({title:{type:String,required:true},course:{type:mongoose.Schema.Types.ObjectId,ref:'Course',required:true,index:true},teacher:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true},roomName:{type:String,required:true,unique:true},startsAt:{type:Date,required:true},status:{type:String,enum:['scheduled','live','ended','cancelled'],default:'scheduled'}},{timestamps:true});export default mongoose.model('Classroom',schema);

@@ -1,0 +1,3 @@
+import jwt from 'jsonwebtoken';import User from '../models/User.js';
+export async function auth(req,res,next){try{const value=req.headers.authorization||'';const token=value.startsWith('Bearer ')?value.slice(7):req.cookies?.token;if(!token)return res.status(401).json({message:'Please log in to continue.'});const decoded=jwt.verify(token,process.env.JWT_SECRET);req.user=await User.findById(decoded.sub).select('-password');if(!req.user||req.user.status!=='active')return res.status(401).json({message:'Account unavailable.'});next()}catch{return res.status(401).json({message:'Session expired. Please log in again.'})}}
+export const allow=(...roles)=>(req,res,next)=>roles.includes(req.user?.role)?next():res.status(403).json({message:'You do not have permission to do that.'});
