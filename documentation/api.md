@@ -1,6 +1,6 @@
 # API reference (current)
 
-Base URL: `http://localhost:5000/api`. JSON request and response bodies. Protected endpoints require `Authorization: Bearer <JWT>`.
+Base URL: `http://localhost:5000/api` locally; production uses the API host's `/api` URL configured by `VITE_API_URL`. JSON request and response bodies. Protected endpoints require `Authorization: Bearer <JWT>`.
 
 | Method | Path | Access | Purpose |
 |---|---|---|---|

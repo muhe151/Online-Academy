@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, Check, Edit3, Layers3, Plus, Trash2 } from 'lucide-react';
 import { api } from './services/api';
+import { apiAssetUrl } from './services/urls';
 
 const kinds = [['category','Course categories'],['subject','Subjects'],['language','Languages'],['program','Education programs'],['curriculum','Country curricula'],['grade','Grades'],['textbook','Textbooks'],['chapter','Chapters'],['level','Learning levels'],['path','Learning paths'],['resource','Learning resources'],['announcement','Announcements'],['gallery','Home page gallery']];
 const kindGroups = [
@@ -10,7 +11,7 @@ const kindGroups = [
 ];
 const typeHelp = {category:'A broad course label, such as Languages or Technology.',subject:'A subject learners can explore, such as Biology or Mathematics.',language:'A teaching language used in course filters.',level:'A difficulty level, such as Beginner or Advanced.',program:'A larger course of study, such as Primary Education.',curriculum:'A country or institution curriculum.',grade:'A grade or year within a curriculum.',textbook:'A book title in the academy directory.',chapter:'A chapter that can be nested under a textbook.',path:'A recommended sequence of learning topics.',resource:'A learning material or external link shown on the home page.',announcement:'An academy news item shown on the home page.',gallery:'A photo with a caption in the home page gallery.'};
 const emptyForm = { type:'category', name:'', description:'', parent:'', country:'', url:'', image:'', textSize:16, published:true, order:0, file:null, removeAsset:false };
-const linkFor = url => { if (!url?.startsWith('/api/')) return url; try { return new URL(url, import.meta.env.VITE_API_URL || 'http://localhost:5000/api').href; } catch { return url; } };
+const linkFor = apiAssetUrl;
 
 export default function KnowledgeManagement() {
   const [entries,setEntries]=useState([]),[form,setForm]=useState(emptyForm),[editing,setEditing]=useState(''),[filter,setFilter]=useState('category'),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');

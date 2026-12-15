@@ -13,6 +13,8 @@ Requirements: Node.js 20+, npm, and MongoDB Community Server running on `127.0.0
 
 The frontend supports `VITE_API_URL` (defaults to `http://localhost:5000/api`). Backend configuration is documented in `documentation/installation.md`.
 
+For deployment to Vercel with a persistent Express/Socket.IO backend, MongoDB Atlas, and durable upload storage, follow [`documentation/deployment.md`](documentation/deployment.md). Keep production secrets in the hosting providers' environment settings, not in source files.
+
 ## Implemented foundation
 
 - Responsive landing and course catalog UI, course category filtering, search, and registration/login screens.

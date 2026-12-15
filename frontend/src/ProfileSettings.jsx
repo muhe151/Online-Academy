@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Check, ImagePlus, ShieldCheck, UserRound } from 'lucide-react';
 import { api } from './services/api';
+import { apiAssetUrl } from './services/urls';
 
-const apiOrigin = new URL(import.meta.env.VITE_API_URL || 'http://localhost:5000/api').origin;
-const imageUrl = value => value ? (value.startsWith('http') ? value : `${apiOrigin}${value}`) : '';
+const imageUrl = apiAssetUrl;
 
 export default function ProfileSettings({ profile, onSaved }) {
   const fileInput = useRef(null);

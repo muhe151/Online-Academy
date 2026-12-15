@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { uploadPath } from '../config/uploads.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import multer from 'multer';
@@ -26,7 +27,7 @@ const publicUser = user => ({
   teacherApplication: user.teacherApplication,
   teacherApplicationDetails: safeApplication(user.teacherApplicationDetails),
 });
-const profileDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../uploads/profile');
+const profileDir = uploadPath('profile');
 const profileImageUpload = multer({
   storage: multer.diskStorage({
     destination: (req, file, callback) => {

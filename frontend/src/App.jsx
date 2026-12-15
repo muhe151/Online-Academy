@@ -7,11 +7,12 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { api, coursesApi } from './services/api';
+import { apiAssetUrl } from './services/urls';
 import { LanguageSelect, getLanguage, t } from './services/preferences.jsx';
 
 const fallbackCover = 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=85';
 const currency = import.meta.env.VITE_CURRENCY || 'ETB';
-const publicAssetUrl = (url) => { if (!url?.startsWith('/api/')) return url; try { return new URL(url, import.meta.env.VITE_API_URL || 'http://localhost:5000/api').href; } catch { return url; } };
+const publicAssetUrl = apiAssetUrl;
 const socialItems = [
   ['facebook','Facebook',Facebook],['youtube','YouTube',Youtube],['telegram','Telegram',Send],
   ['linkedin','LinkedIn',Linkedin],['x','X',Twitter],['instagram','Instagram',Instagram],
