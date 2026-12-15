@@ -32,7 +32,7 @@ Use a host that keeps a long-lived Node.js process, supports WebSockets, and off
 2. Set **Root Directory** to the repository root. Select Vite if Vercel does not detect it automatically.
 3. Use install command `npm install`, build command `npm run build`, and output directory `frontend/dist`.
 4. Add `VITE_API_URL=https://your-api.examplehost.com/api`. Add `VITE_SOCKET_URL=https://your-api.examplehost.com` only if Socket.IO runs at a different origin than the API. Vite variables are public and embedded in the browser build; never put secrets in them.
-5. Deploy. The root `vercel.json` rewrite sends direct page refreshes to the React entry point. Copy the Vercel production domain, for example `https://your-site.vercel.app`.
+5. Deploy. The root `vercel.json` supports the repository-root setup above. If you instead set Vercel's **Root Directory** to `frontend`, the matching `frontend/vercel.json` handles direct page refreshes and the favicon. Copy the Vercel production domain, for example `https://your-site.vercel.app`.
 6. Add that exact domain to the backend `CORS_ORIGINS` variable and redeploy/restart the backend. For a custom domain, include both production origins, comma-separated, e.g. `https://your-site.vercel.app,https://www.example.com`. Do not add a trailing slash. Preview domains are not automatically allowed; add specific preview origins only if you need them.
 
 ## Backend environment variables
