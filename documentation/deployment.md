@@ -6,7 +6,7 @@ This is a Vite/React frontend plus an Express API that runs Socket.IO and connec
 
 1. Review and commit the project to a private GitHub repository. Confirm `.env`, `backend/.env`, build output, logs, and uploads are not committed. The repository has a root npm workspace lockfile; deploy Vercel from the repository root.
 2. Back up the current local MongoDB database. In MongoDB Atlas, create a project and cluster, create a database user with a strong unique password, and add the backend host's outbound IP addresses under **Security → Network Access** when the host provides stable addresses. Otherwise use the narrowest temporary allowlist available and revisit it before launch. Atlas requires both an allowed IP and a database user. Use **Connect → Drivers** to copy the Atlas connection URI for `MONGODB_URI`; URL encode special characters in the username/password. [Atlas connection steps](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/) · [IP access list](https://www.mongodb.com/docs/atlas/security/ip-access-list/).
-3. Create a persistent disk/volume on the backend host and mount it to a directory such as `/var/data/daloonline-uploads`. Configure `UPLOAD_DIR` to that exact mount path. All profile pictures, receipts, teacher application documents, course PDFs, homepage images, and learning materials use this directory. A temporary container filesystem loses uploads during restarts or deploys. For example, [Render documents that its normal filesystem is ephemeral and its persistent disks preserve files under the mount path](https://render.com/docs/disks); verify that your chosen host provides the same guarantee. Copy existing local files under `backend/uploads/` to the mounted directory before switching production traffic, and migrate existing MongoDB data separately if you need to retain local users and courses.
+3. Create a persistent disk/volume on the backend host and mount it to a directory such as `/var/data/daloonline-uploads`. Configure `UPLOAD_DIR` to that exact mount path. Receipts, teacher application documents, homepage images, and knowledge materials still use this directory. Profile pictures and course lesson PDFs are stored in Cloudinary. A temporary container filesystem loses uploads during restarts or deploys. For example, [Render documents that its normal filesystem is ephemeral and its persistent disks preserve files under the mount path](https://render.com/docs/disks); verify that your chosen host provides the same guarantee. Copy existing local files under `backend/uploads/` to the mounted directory before switching production traffic, and migrate existing MongoDB data separately if you need to retain local users and courses.
 4. Provision a LiveKit project (or use your existing LiveKit deployment). Keep its WebSocket URL and API credentials in the backend host's secret manager. Never place the LiveKit API secret in a `VITE_` variable.
 
 ## GitHub
@@ -46,7 +46,10 @@ Set these in the backend host's environment/secret manager, not in GitHub files:
 | `MONGODB_URI` | MongoDB Atlas connection URI for the production database. |
 | `JWT_SECRET` | A randomly generated secret with at least 32 characters. Use a different secret from local development. |
 | `CORS_ORIGINS` | Comma-separated exact HTTPS frontend origins, including any custom domain. |
-| `UPLOAD_DIR` | Required persistent mounted disk path, such as `/var/data/daloonline-uploads`. Production startup fails if it is missing. |
+| `UPLOAD_DIR` | Required persistent mounted disk path for local uploads that are not stored in Cloudinary, such as `/var/data/daloonline-uploads`. Production startup fails if it is missing. |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary product environment name. Required for profile photo and course lesson PDF uploads. |
+| `CLOUDINARY_API_KEY` | Cloudinary API key. |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret. Keep it server-side. |
 | `LIVEKIT_URL` | Existing LiveKit project's `wss://...` WebSocket URL. |
 | `LIVEKIT_API_KEY` | Existing LiveKit API key. |
 | `LIVEKIT_API_SECRET` | Existing LiveKit API secret. |
