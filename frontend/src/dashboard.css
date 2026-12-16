@@ -141,3 +141,38 @@
 @media(max-width:800px){.dash-main{padding:20px 22px 92px}.dash-top h1{font-size:25px}.dash-sidebar{background:linear-gradient(90deg,#171c57,#252b78);border-top:1px solid #424a8a}.dash-nav.active:before{left:8px;right:8px;top:auto;bottom:1px;width:auto;height:3px;border-radius:3px}}
 @media(max-width:600px){.dash-main{padding:15px 13px 82px}.dash-top{border-radius:14px;padding:14px}.dash-top h1{font-size:21px}.dash-top small{font-size:8px}.dashboard-preferences{gap:5px}.dashboard-preferences select{max-width:105px;padding-inline:7px!important}.dash-user{width:34px;height:34px}.overview-welcome{min-height:0;padding:22px 20px;border-radius:18px;align-items:flex-start;flex-direction:column}.overview-welcome h2{font-size:23px}.overview-action{min-height:40px}.overview-metric{min-height:98px;padding:13px}.overview-metric .metric-mark{width:32px;height:32px}.overview-metric strong{font-size:23px}.overview-shortcuts{grid-template-columns:1fr}.overview-shortcuts>.overview-kicker,.overview-shortcuts>h3{grid-column:auto}.dash-panel{padding:15px}.dash-sidebar{height:64px}.dash-nav{min-width:48px;min-height:48px;padding:7px 5px;font-size:8px!important}.dash-sidebar .sidebar-bottom{position:static;display:contents}.dash-sidebar .sidebar-bottom .dash-nav{min-width:44px}.dash-sidebar>.chat-launch{min-width:49px}}
 @media(prefers-reduced-motion:reduce){.dash-main *, .dash-sidebar *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Keep every sidebar action reachable on short desktop screens. */
+@media(min-width:801px){
+  .dash-sidebar{position:sticky;top:0;height:100vh;height:100dvh;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#747bd0 #171c57}
+  .sidebar-bottom{margin-top:auto;flex:none}
+}
+@media(min-width:801px) and (max-height:760px){
+  .dash-sidebar{padding-top:14px;padding-bottom:12px}
+  .dash-sidebar>.brand{padding-bottom:13px}
+  .dash-profile{margin-top:8px;margin-bottom:11px;padding:9px}
+  .dash-nav{min-height:36px;padding-top:7px;padding-bottom:7px}
+  .dash-nav-label{padding-bottom:4px}
+  .sidebar-bottom{padding-top:5px}
+}
+.dash-mobile-bar{display:none}
+@media(max-width:600px){
+  .dashboard-shell{padding-top:58px;padding-bottom:0}
+  .dash-sidebar{position:fixed;z-index:40;inset:0 0 auto;width:100%;height:auto;max-height:100dvh;min-height:58px;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:6px 14px 12px;border:0;border-radius:0 0 16px 16px;background:linear-gradient(110deg,#171c57,#252b78);box-shadow:0 8px 28px #11194430;scrollbar-width:thin}
+  .dash-mobile-bar{height:46px;display:flex;align-items:center;justify-content:space-between;flex:none}
+  .dash-mobile-bar .brand{display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font-weight:800}
+  .dash-mobile-bar .brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(140deg,#47aaff,#6b5cf1);color:#fff}
+  .dash-mobile-bar .brand-light{color:#bbc4ff}
+  .dash-mobile-toggle{width:40px;height:40px;display:grid;place-items:center;border:1px solid #ffffff30;border-radius:11px;background:#ffffff12;color:#fff}
+  .dash-desktop-brand{display:none!important}
+  .dash-sidebar:not(.mobile-menu-open)>.dash-profile,.dash-sidebar:not(.mobile-menu-open)>.dash-nav-label,.dash-sidebar:not(.mobile-menu-open)>.dash-nav,.dash-sidebar:not(.mobile-menu-open)>.sidebar-bottom{display:none!important}
+  .dash-sidebar.mobile-menu-open>.dash-profile{display:flex!important;margin:9px 0 10px;padding:10px;border:1px solid #ffffff1c;border-radius:12px}
+  .dash-sidebar.mobile-menu-open>.dash-nav-label{display:block!important;margin:2px 0 5px}
+  .dash-sidebar.mobile-menu-open>.dash-nav{width:100%;min-height:42px;display:flex!important;flex-direction:row;justify-content:flex-start;gap:10px;padding:9px 11px;font-size:13px!important;white-space:normal}
+  .dash-sidebar.mobile-menu-open>.dash-nav svg{width:18px;height:18px;flex:none}
+  .dash-sidebar.mobile-menu-open>.dash-nav i{position:static;margin-left:auto;transform:none}
+  .dash-sidebar.mobile-menu-open>.sidebar-bottom{display:block!important;margin-top:8px;padding-top:7px;border-top:1px solid #ffffff24}
+  .dash-sidebar.mobile-menu-open>.sidebar-bottom .dash-nav{width:100%;min-height:42px;display:flex!important;flex-direction:row;justify-content:flex-start;padding:9px 11px;font-size:13px!important}
+  .dash-sidebar.mobile-menu-open>.sidebar-bottom .dash-nav svg{width:18px;height:18px}
+  .dash-main{padding-top:10px}
+}

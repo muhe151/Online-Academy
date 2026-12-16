@@ -77,7 +77,7 @@ app.use((req, res) => res.status(404).json({ message: 'Route not found.' }));
 app.use((err, req, res, next) => {
   console.error(err);
   const status = err.status || (err.name === 'ValidationError' ? 400 : err.code === 'LIMIT_FILE_SIZE' ? 413 : 500);
-  res.status(status).json({ message: status < 500 ? err.message : 'Something went wrong.' });
+  res.status(status).json({ message: err.publicMessage || (status < 500 ? err.message : 'Something went wrong.') });
 });
 
 io.use(async (socket, next) => {

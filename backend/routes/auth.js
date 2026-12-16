@@ -72,14 +72,36 @@ const profileImageUpload = multer({
 });
 
 const uploadToCloudinary = buffer => new Promise((resolve, reject) => {
+  const missingSettings = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']
+    .filter(key => !process.env[key]);
+
+  if (missingSettings.length) {
+    const error = new Error(`Missing Cloudinary settings: ${missingSettings.join(', ')}.`);
+    error.status = 503;
+    error.publicMessage = `Profile photo storage is not configured. Set ${missingSettings.join(', ')} on the backend.`;
+    return reject(error);
+  }
+
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+    secure: true,
+  });
+
   cloudinary.uploader.upload_stream(
     {
       folder: 'daloonline/profiles',
       public_id: randomUUID(),
       resource_type: 'image',
+      transformation: [{ quality: 'auto', fetch_format: 'auto' }],
     },
     (error, result) => {
-      if (error) return reject(error);
+      if (error) {
+        error.status = 502;
+        error.publicMessage = 'Cloudinary could not store this profile photo. Check the Cloudinary credentials and try again.';
+        return reject(error);
+      }
       resolve(result);
     }
   ).end(buffer);
