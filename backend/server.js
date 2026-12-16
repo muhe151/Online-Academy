@@ -120,10 +120,47 @@ io.on('connection', socket => {
   });
 });
 
+
 const port = process.env.PORT || 5000;
-connectDB()
-  .then(() => server.listen(port, () => console.log(`Dalo API listening on ${port}`)))
-  .catch(err => {
-    console.error('MongoDB connection failed:', err.message);
-    process.exit(1);
-  });
+
+// Reuse the database connection between serverless requests.
+let dbPromise;
+
+const ensureDB = async () => {
+  if (!dbPromise) {
+    dbPromise = connectDB().catch(error => {
+      dbPromise = null;
+      throw error;
+    });
+  }
+
+  return dbPromise;
+};
+
+// Vercel serverless handler
+export default async function handler(req, res) {
+  try {
+    await ensureDB();
+    return app(req, res);
+  } catch (error) {
+    console.error('Backend initialization failed:', error.message);
+
+    return res.status(500).json({
+      message: 'Backend initialization failed.'
+    });
+  }
+}
+
+// Local development server
+if (!process.env.VERCEL) {
+  ensureDB()
+    .then(() => {
+      server.listen(port, () => {
+        console.log(`Dalo API listening on ${port}`);
+      });
+    })
+    .catch(error => {
+      console.error('MongoDB connection failed:', error.message);
+      process.exit(1);
+    });
+}
