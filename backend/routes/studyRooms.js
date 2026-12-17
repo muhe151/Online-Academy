@@ -97,7 +97,7 @@ r.get('/', async (req, res, next) => {
   }
 });
 
-r.post('/', allow('student', 'admin'), async (req, res, next) => {
+r.post('/', allow('student', 'teacher', 'admin'), async (req, res, next) => {
   try {
     const title = String(req.body.title || '').trim();
     const description = String(req.body.description || '').trim();
@@ -125,7 +125,7 @@ r.post('/', allow('student', 'admin'), async (req, res, next) => {
   }
 });
 
-r.post('/join', allow('student', 'admin'), async (req, res, next) => {
+r.post('/join', allow('student', 'teacher', 'admin'), async (req, res, next) => {
   try {
     const inviteCode = String(req.body.inviteCode || '').trim().toUpperCase();
     if (!inviteCode) return res.status(400).json({ message: 'Enter a study room invite code.' });

@@ -29,9 +29,9 @@ Base URL: `http://localhost:5000/api` locally; production uses the API host's `/
 | GET | `/platform/classrooms/:id/participants` | Course teacher/admin | List participants in a LiveKit classroom |
 | POST | `/platform/classrooms/:id/end` | Course teacher/admin | End the LiveKit session while retaining the classroom record |
 | GET | `/platform/study-rooms` | Authenticated | List permanent rooms the current user may access |
-| POST | `/platform/study-rooms` | Student/admin | Create a permanent private or course study room |
-| POST | `/platform/study-rooms/join` | Student/admin | Join a private room using its invite code |
-| POST | `/platform/study-rooms/:id/token` | Authorized room member, eligible course student, admin | Mint a short-lived LiveKit token for a study room |
+| POST | `/platform/study-rooms` | Student/teacher/admin | Create a permanent private or course study room |
+| POST | `/platform/study-rooms/join` | Student/teacher/admin | Join a private room using its invite code |
+| POST | `/platform/study-rooms/:id/token` | Authorized room member, eligible course student or teacher, admin | Mint a short-lived LiveKit token for a study room |
 | DELETE | `/platform/study-rooms/:id` | Room creator/admin | Permanently delete the study room and its matching LiveKit session |
 | GET | `/platform/chat/history` | Authenticated | Read recent persisted public-lounge messages |
 
