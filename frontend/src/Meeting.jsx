@@ -33,18 +33,26 @@ function ensureTile(host, participant) {
     media.className = 'meeting-tile-media';
     const avatar = document.createElement('div');
     avatar.className = 'meeting-avatar';
-    tile.append(media, avatar, Object.assign(document.createElement('div'), { className: 'meeting-tile-label' }));
+    const audio = document.createElement('div');
+    audio.className = 'meeting-audio-indicator';
+    audio.setAttribute('aria-hidden', 'true');
+    audio.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
+    tile.append(media, avatar, audio, Object.assign(document.createElement('div'), { className: 'meeting-tile-label' }));
     host.appendChild(tile);
   }
   const name = participant.name || participant.identity;
   const avatar = tile.querySelector('.meeting-avatar');
   const avatarUrl = profileFromParticipant(participant).avatar;
+  const microphoneEnabled = participant.isMicrophoneEnabled === true;
+  tile.classList.toggle('mic-live', microphoneEnabled);
+  tile.classList.toggle('mic-muted', !microphoneEnabled);
   if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
     let image = avatar.querySelector('img');
     if (!image) { image = document.createElement('img'); avatar.replaceChildren(image); }
     image.src = avatarUrl;
     image.alt = `${name} profile`;
     image.referrerPolicy = 'no-referrer';
+    image.onerror = () => { avatar.textContent = initials(name); };
   } else avatar.textContent = initials(name);
   tile.querySelector('.meeting-tile-label').textContent = name;
   return tile;
@@ -121,8 +129,19 @@ export default function Meeting({ session, onLeave }) {
         });
         room.on(RoomEvent.ParticipantNameChanged, getRoster);
         room.on(RoomEvent.ParticipantMetadataChanged, getRoster);
-        room.on(RoomEvent.TrackMuted, getRoster);
-        room.on(RoomEvent.TrackUnmuted, getRoster);
+        room.on(RoomEvent.TrackMuted, (publication, participant) => {
+          if (publication.kind === 'video') {
+            const tile = ensureTile(host.current, participant);
+            publication.track?.detach().forEach(element => element.remove());
+            tile?.classList.remove('has-video');
+            tile?.querySelector('.meeting-tile-media')?.replaceChildren();
+          }
+          getRoster();
+        });
+        room.on(RoomEvent.TrackUnmuted, (publication, participant) => {
+          if (publication.kind === 'video' && publication.track) mountTrack(publication.track, participant);
+          getRoster();
+        });
         room.on(RoomEvent.LocalTrackPublished, (publication, participant) => {
           if (publication.track?.kind === 'video') mountTrack(publication.track, participant);
           getRoster();
@@ -216,7 +235,7 @@ export default function Meeting({ session, onLeave }) {
   }
 
   async function toggleMic() {
-    try { const next = !mic; await roomRef.current?.localParticipant.setMicrophoneEnabled(next); setMic(next); }
+    try { const next = !mic; await roomRef.current?.localParticipant.setMicrophoneEnabled(next); setMic(next); getRoster(); }
     catch (toggleError) { setError(toggleError.message || 'Could not change microphone settings.'); }
   }
 
@@ -225,7 +244,11 @@ export default function Meeting({ session, onLeave }) {
       const next = !cam;
       await roomRef.current?.localParticipant.setCameraEnabled(next);
       setCam(next);
-      if (!next) host.current?.querySelector(`[data-identity="${CSS.escape(session.identity)}"]`)?.classList.remove('has-video');
+      if (!next) {
+        const tile = host.current?.querySelector(`[data-identity="${CSS.escape(session.identity)}"]`);
+        tile?.classList.remove('has-video');
+        tile?.querySelector('.meeting-tile-media')?.replaceChildren();
+      }
     } catch (toggleError) { setError(toggleError.message || 'Could not change camera settings.'); }
   }
 
