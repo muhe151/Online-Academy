@@ -11,3 +11,5 @@ For production, configure backups, a restricted database user, TLS, and network 
 `StudyRoom` records represent permanent student collaboration rooms. Each stores its creator, optional course, members, privacy mode, invite code, stable LiveKit room name, and last activity. Leaving the LiveKit session does not delete the MongoDB record. Only the creator or an administrator can delete the record.
 
 The new models and indexes are created by Mongoose when the backend connects. Existing users, courses, enrollments, and classroom records are not deleted or rewritten by this addition.
+
+Payment receipts keep their existing private `/receipts/:filename` API reference. New uploads store Cloudinary's authenticated asset ID and image format in `proofCloudinaryId` and `proofFormat`; the admin-only route streams a short-lived signed download. Older receipts without a Cloudinary ID continue to use their existing local file reference.
