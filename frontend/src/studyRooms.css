@@ -1,0 +1,80 @@
+.study-rooms-workspace,.classrooms-workspace{display:grid;gap:18px;color:#1c2850}
+.study-rooms-hero,.classrooms-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:23px 26px;border-radius:19px;background:radial-gradient(ellipse at 86% 5%,#7060e9 0,transparent 33%),linear-gradient(115deg,#182866,#38369c 65%,#5545c3);color:#fff;box-shadow:0 14px 34px #262f7220}
+.study-rooms-hero>div>span,.classrooms-hero>div>span{font-size:10px;font-weight:850;letter-spacing:1.5px;color:#cdd5ff}
+.study-rooms-hero h2,.classrooms-hero h2{margin:6px 0;color:#fff;font:800 25px Manrope,sans-serif}
+.study-rooms-hero p,.classrooms-hero p{margin:0;color:#e0e5ff;font-size:12px!important;line-height:1.55!important}
+.study-rooms-hero-mark,.classrooms-hero-mark{width:49px;height:49px;flex:none;display:grid;place-items:center;border:1px solid #ffffff45;border-radius:15px;background:#ffffff17;color:#e2e5ff}
+.study-rooms-feedback{margin:0;padding:11px 13px;border:1px solid #cfe9d9;border-radius:10px;background:#f2fbf5;color:#32754a;font-size:12px}
+.study-rooms-feedback.is-error{border-color:#f0d0d3;background:#fff5f5;color:#aa4853}
+.study-rooms-layout{display:grid;grid-template-columns:minmax(275px,.72fr) minmax(0,1.5fr);align-items:start;gap:16px}
+.study-room-create-card,.study-room-list-section{min-width:0;padding:20px;border:1px solid #e4e8f1;border-radius:17px;background:#fff;box-shadow:0 8px 24px #25336d08}
+.study-room-section-heading{display:flex;align-items:flex-start;gap:10px;margin-bottom:16px}
+.study-room-section-heading>span{width:35px;height:35px;flex:none;display:grid;place-items:center;border-radius:11px;background:#f0efff;color:#594bc5}
+.study-room-section-heading h3,.study-room-list-heading h3{margin:0;color:#202c56;font:800 16px Manrope,sans-serif}
+.study-room-section-heading p{margin:4px 0 0;color:#7f8aa2;font-size:11px!important;line-height:1.5!important}
+.study-room-create-card form{display:grid;gap:12px}
+.study-room-create-card label{display:grid;gap:6px;color:#465273;font-size:11px!important;font-weight:750}
+.study-room-create-card label>span{font-size:10px;color:#8b95aa;font-weight:500}
+.study-room-create-card input,.study-room-create-card textarea,.study-room-create-card select{width:100%;min-width:0;border:1px solid #dfe5f2;border-radius:9px;padding:10px 11px;background:#fbfcff;color:#26345f;font:500 12px 'DM Sans',sans-serif}
+.study-room-create-card textarea{resize:vertical}
+.study-room-create-card .button{min-height:40px;justify-content:center}
+.study-room-join-form{grid-template-columns:1fr auto!important;align-items:end;margin-top:17px;padding-top:15px;border-top:1px solid #edf0f6}
+.study-room-join-form .button{min-height:39px}
+.study-room-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.study-room-list-heading>div>span{color:#858ed0;font-size:9px;font-weight:850;letter-spacing:1.2px}
+.study-room-list-heading h3{margin-top:4px}
+.study-room-list-heading>b{min-width:31px;padding:6px 8px;border-radius:9px;background:#f0efff;color:#5749bd;font-size:12px;text-align:center}
+.study-room-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.study-room-card{min-width:0;padding:15px;border:1px solid #e7ebf3;border-radius:14px;background:linear-gradient(145deg,#fff,#fbfcff)}
+.study-room-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.study-room-access,.study-room-availability{display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:750;color:#6559c5}
+.study-room-access{padding:5px 8px;border-radius:20px;background:#f1efff}
+.study-room-access.course{background:#eaf8f4;color:#18836f}
+.study-room-availability{color:#77829a;font-weight:650}
+.study-room-availability i{width:7px;height:7px;border-radius:50%;background:#9aa5bc}
+.study-room-availability.has-active{color:#16826a}
+.study-room-availability.has-active i{background:#24a67e}
+.study-room-card h4{margin:12px 0 5px;color:#202c56;font:800 15px Manrope,sans-serif;overflow-wrap:anywhere}
+.study-room-card>p{margin:0 0 8px;color:#77829a;font-size:11px!important;line-height:1.5!important}
+.study-room-course,.study-room-activity{display:block;color:#8b95aa;font-size:9px!important;line-height:1.5!important}
+.study-room-card-actions{display:flex;align-items:center;gap:7px;margin:13px 0 9px;flex-wrap:wrap}
+.study-room-card-actions>.button{min-height:34px;gap:5px;padding:8px 10px;font-size:10px!important}
+.study-room-copy{max-width:100%;display:inline-flex;align-items:center;gap:5px;padding:7px 8px;border:1px solid #e6e9f2;border-radius:8px;background:#fff;color:#59647e;font-size:9px;font-weight:750}
+.study-room-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.study-room-delete{width:33px;height:33px;display:grid;place-items:center;border:1px solid #f0dfe2;border-radius:8px;background:#fff8f8;color:#b45d67}
+.study-room-empty,.classroom-empty{min-height:110px;display:grid;align-content:center;justify-items:center;gap:6px;border:1px dashed #dfe4ef;border-radius:12px;color:#8a95ac;font-size:11px}
+.study-room-empty b{color:#465273;font-size:12px}
+.classrooms-hero-mark{background:#ffffff20}
+.classrooms-workspace{gap:16px}
+.classroom-group{min-width:0}
+.classroom-group-heading{display:flex;align-items:center;gap:9px;margin:2px 0 10px}
+.classroom-group-heading h3{margin:0;color:#29365f;font:800 15px Manrope,sans-serif}
+.classroom-group-heading>span{min-width:22px;padding:3px 7px;border-radius:12px;background:#ecebff;color:#5648bd;font-size:10px;font-weight:800;text-align:center}
+.classroom-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:12px}
+.classroom-card{min-width:0;padding:16px;border:1px solid #e5e9f2;border-radius:15px;background:#fff;box-shadow:0 6px 20px #24325c08}
+.classroom-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#7e89a0;font-size:10px}
+.classroom-status{padding:5px 8px;border-radius:20px;background:#edf0f6;color:#65708b;font-size:9px;font-weight:800}
+.classroom-status.status-live{background:#e8f8f1;color:#16826a}
+.classroom-status.status-scheduled{background:#f0efff;color:#594bc2}
+.classroom-status.status-ended,.classroom-status.status-completed{background:#edf3ff;color:#536b9c}
+.classroom-status.status-cancelled{background:#fff0f1;color:#a84f5a}
+.classroom-card h4{margin:12px 0 5px;color:#202c56;font:800 16px Manrope,sans-serif}
+.classroom-card>p{margin:0 0 10px;color:#79849c;font-size:11px!important;line-height:1.5!important}
+.classroom-card-meta{display:grid;gap:5px;color:#65718c;font-size:10px}
+.classroom-card-meta>span{display:flex;align-items:center;gap:6px;color:#4e5b7b;font-weight:700}
+.classroom-card-meta>small{color:#8b95aa;font-size:9px!important}
+.classroom-card-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:13px}
+.classroom-card-actions>.button{min-height:34px;gap:5px;padding:8px 10px;font-size:10px!important}
+.classroom-icon-action{display:inline-flex;align-items:center;gap:4px;padding:7px 8px;border:1px solid #e5e9f2;border-radius:8px;background:#fff;color:#68738d;font-size:9px;font-weight:750}
+.classroom-icon-action.delete{border-color:#f0dfe2;background:#fff8f8;color:#b45d67}
+.classroom-editor{padding:20px}
+.classroom-editor-heading{display:flex;align-items:flex-start;gap:10px;margin-bottom:15px;color:#5c50c5}
+.classroom-editor-heading h2{margin:0;color:#202c56;font:800 17px Manrope,sans-serif}
+.classroom-editor-heading p{margin:4px 0 0;color:#7d88a0;font-size:11px!important}
+.classroom-editor form{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.classroom-editor .classroom-description,.classroom-editor .classroom-form-actions{grid-column:1/-1}
+.classroom-editor .classroom-description>span{float:right;color:#8b95aa;font-size:9px;font-weight:500}
+.classroom-form-actions{display:flex;gap:8px;flex-wrap:wrap}
+.classroom-form-actions .button{min-height:40px;gap:6px}
+@media(max-width:950px){.study-rooms-layout{grid-template-columns:1fr}.study-room-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}}
+@media(max-width:600px){.study-rooms-hero,.classrooms-hero{padding:18px}.study-rooms-hero h2,.classrooms-hero h2{font-size:22px}.study-rooms-hero p,.classrooms-hero p{max-width:270px}.study-room-create-card,.study-room-list-section,.classroom-editor{padding:15px}.classroom-editor form{grid-template-columns:1fr}.classroom-editor .classroom-description,.classroom-editor .classroom-form-actions{grid-column:auto}.study-room-join-form{grid-template-columns:1fr!important}.study-room-join-form .button{justify-content:center}}

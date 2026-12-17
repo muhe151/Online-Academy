@@ -177,6 +177,13 @@
   .dash-main{padding-top:10px}
 }
 
+/* Keep every sidebar action reachable on short desktop and mobile screens. */
+.dash-sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.dash-sidebar>.brand,.dash-sidebar>.dash-profile,.dash-sidebar>.dash-nav-label,.dash-sidebar>.dash-nav,.dash-sidebar>.sidebar-bottom{flex:0 0 auto}
+.dash-sidebar>.sidebar-bottom{margin-top:auto}
+.profile-file-input{display:block;position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:800px){.dash-sidebar.mobile-menu-open>.chat-launch{position:static;box-shadow:none}}
+
 @media(max-width:800px){
   .dash-sidebar.mobile-menu-open{height:100vh;height:100dvh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
   .dash-sidebar.mobile-menu-open>.dash-profile,.dash-sidebar.mobile-menu-open>.dash-nav-label,.dash-sidebar.mobile-menu-open>.dash-nav,.dash-sidebar.mobile-menu-open>.sidebar-bottom{flex:0 0 auto}

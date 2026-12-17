@@ -83,7 +83,7 @@ export default function ProfileSettings({ profile, onSaved }) {
     </section>
     <form className="profile-form" onSubmit={save}>
       <section className="profile-photo-card">
-        <div className="profile-avatar-preview">{preview ? <img src={preview} alt="Profile"/> : <span>{initials}</span>}</div>
+        <div className="profile-avatar-preview">{preview ? <img src={preview} alt="Profile" onError={() => { setPreview(''); setImage(null); setError('This profile image could not be loaded. Choose another photo and save again.'); }}/>: <span>{initials}</span>}</div>
         <div className="profile-photo-copy"><span className="profile-section-kicker">PROFILE PHOTO</span><h3>Make your profile recognizable</h3><p>Use a JPG, PNG, or WebP image up to 5 MB. Your photo appears in your account.</p>
           <div className="profile-photo-actions"><button type="button" className="profile-upload-button" onClick={() => fileInput.current?.click()}><ImagePlus size={16}/>{preview ? 'Choose another photo' : 'Upload a photo'}</button>{preview && <button type="button" className="profile-remove-button" onClick={removePhoto} disabled={busy}>Remove photo</button>}</div>
           <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" className="profile-file-input" onChange={event => chooseImage(event.target.files?.[0])}/>
