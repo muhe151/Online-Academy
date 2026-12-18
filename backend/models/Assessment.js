@@ -17,6 +17,7 @@ const schema = new mongoose.Schema({
   questions: { type: [questionSchema], default: [] },
   dueAt: Date,
   points: { type: Number, default: 100, min: 1, max: 1000 },
+  passPercent: { type: Number, min: 1, max: 100 },
   published: { type: Boolean, default: true },
 }, { timestamps: true });
 

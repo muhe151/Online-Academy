@@ -11,6 +11,10 @@ export default function CourseTopics({ course, act }) {
   const [editTitle, setEditTitle] = useState('');
   const [editUrl, setEditUrl] = useState('');
   const [editSection, setEditSection] = useState('Topic 1');
+  const [editContent, setEditContent] = useState('');
+  const [editResources, setEditResources] = useState('');
+  const [content, setContent] = useState('');
+  const [resources, setResources] = useState('');
   const [feedback, setFeedback] = useState('');
   const topics = course.lessons || [];
   const groups = topics.reduce((list, topic, index) => {
@@ -26,6 +30,8 @@ export default function CourseTopics({ course, act }) {
     setEditTitle(topic.title || '');
     setEditUrl(topic.videoUrl || '');
     setEditSection(topic.section || 'Topic 1');
+    setEditContent(topic.content || '');
+    setEditResources((topic.resources || []).map(item => item.url).join('\n'));
   }
 
   function submitLesson(event) {
@@ -33,12 +39,12 @@ export default function CourseTopics({ course, act }) {
     const form = event.currentTarget;
     const body = new FormData(form);
     const file = form.elements.pdf.files?.[0];
-    if (!String(body.get('url') || '').trim() && !file) { setFeedback('Add a YouTube URL, choose a PDF, or include both before adding this lesson.'); return; }
+    if (!String(body.get('url') || '').trim() && !file && !String(body.get('content') || '').trim() && !String(body.get('resources') || '').trim()) { setFeedback('Add lesson text, a YouTube URL, a PDF, or a resource link.'); return; }
     setFeedback('');
     act(async () => {
       await api.post(`/platform/courses/${course._id}/lessons`, body);
       setFeedback('Lesson added successfully. Students will see it after course approval and enrollment.');
-      setTitle(''); setUrl(''); setSection('Topic 1'); form.reset();
+      setTitle(''); setUrl(''); setSection('Topic 1'); setContent(''); setResources(''); form.reset();
     });
   }
 
@@ -48,7 +54,7 @@ export default function CourseTopics({ course, act }) {
     act(async () => {
       await api.patch(`/platform/courses/${course._id}/lessons/${topic._id}`, new FormData(form));
       setFeedback('Lesson updated successfully.');
-      setEditingId(''); setEditTitle(''); setEditUrl(''); setEditSection('Topic 1');
+      setEditingId(''); setEditTitle(''); setEditUrl(''); setEditSection('Topic 1'); setEditContent(''); setEditResources('');
     });
   }
 
@@ -70,7 +76,9 @@ export default function CourseTopics({ course, act }) {
         <label>Lesson title<input required minLength="2" maxLength="120" name="title" value={editTitle} onChange={event => setEditTitle(event.target.value)}/></label>
         <label>YouTube URL<input name="url" type="url" value={editUrl} onChange={event => setEditUrl(event.target.value)} placeholder="https://youtu.be/…"/></label>
         <label>Replace PDF (optional)<input type="file" name="pdf" accept="application/pdf"/></label>
-        <small>Leave the video URL blank to remove the video. Keep or upload a PDF so the lesson still has content.</small>
+        <label>Lesson text (optional)<textarea name="content" rows="5" maxLength="20000" value={editContent} onChange={event => setEditContent(event.target.value)} placeholder="Write explanations, steps, examples, or notes for this lesson."/></label>
+        <label>External resource links (one HTTPS link per line)<textarea name="resources" rows="3" maxLength="3000" value={editResources} onChange={event => setEditResources(event.target.value)} placeholder="https://developer.mozilla.org/…"/></label>
+        <small>Add written lesson content, a YouTube video, a PDF, or resource links. Existing PDF files stay attached unless replaced.</small>
         <div className="topic-edit-actions"><button className="button button-dark"><Save size={14}/> Save changes</button><button type="button" className="button button-light" onClick={() => setEditingId('')}><X size={14}/> Cancel</button></div>
       </form>}
     </article>)}</div>)}
@@ -80,8 +88,10 @@ export default function CourseTopics({ course, act }) {
       <label>Lesson title<input required minLength="2" maxLength="120" name="title" list="academy-topic-suggestions" value={title} onChange={event => setTitle(event.target.value)} placeholder="e.g. HTML, CSS, JavaScript, Python"/><datalist id="academy-topic-suggestions"><option value="HTML"/><option value="CSS"/><option value="JavaScript"/><option value="Python"/><option value="React"/><option value="Node.js"/><option value="English conversation"/><option value="Arabic conversation"/><option value="Amharic conversation"/><option value="Afaan Oromo conversation"/></datalist></label>
       <label>YouTube URL (optional)<input name="url" type="url" value={url} onChange={event => setUrl(event.target.value)} placeholder="https://youtu.be/…"/></label>
       <label>PDF file (optional)<input type="file" name="pdf" accept="application/pdf"/></label>
+      <label>Lesson text (optional)<textarea name="content" rows="5" maxLength="20000" value={content} onChange={event => setContent(event.target.value)} placeholder="Write explanations, steps, examples, or notes for this lesson."/></label>
+      <label>External resource links (one HTTPS link per line)<textarea name="resources" rows="3" maxLength="3000" value={resources} onChange={event => setResources(event.target.value)} placeholder="https://developer.mozilla.org/…"/></label>
       <button className="button button-dark"><Plus size={15}/> Add lesson</button>
-      <small>Provide a YouTube URL, a PDF, or both. You can add more lessons before submitting.</small>
+      <small>Add written content, a YouTube URL, a PDF, or external links. Lessons can include more than one resource type.</small>
     </form>
     {course.approval === 'draft' ? <button className="button button-dark topic-submit" disabled={!topics.length} onClick={() => act(async () => { await api.patch(`/courses/${course._id}/submit`); setFeedback('Course submitted successfully. It is now waiting for admin approval.'); })}>Submit course to admin for approval</button> : <p className="topic-status">{course.approval === 'pending' ? '✓ Course submitted · waiting for admin review' : course.approval === 'approved' ? '✓ Course published and available to students' : course.approval === 'rejected' ? 'Course was returned for changes' : ''}</p>}
   </section>;

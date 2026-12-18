@@ -7,7 +7,8 @@ const imageUrl = apiAssetUrl;
 
 export default function ProfileSettings({ profile, onSaved }) {
   const fileInput = useRef(null);
-  const [form, setForm] = useState({ name: '', country: '', language: 'English', bio: '' });
+  const [form, setForm] = useState({ name: '', country: '', language: 'English', interfaceLanguage: 'English', bio: '' });
+  const [languages, setLanguages] = useState(['English', 'Afaan Oromo', 'Amharic', 'Arabic']);
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState('');
   const [removeAvatar, setRemoveAvatar] = useState(false);
@@ -16,11 +17,12 @@ export default function ProfileSettings({ profile, onSaved }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    setForm({ name: profile.name || '', country: profile.country || '', language: profile.language || 'English', bio: profile.bio || '' });
+    setForm({ name: profile.name || '', country: profile.country || '', language: profile.language || 'English', interfaceLanguage: profile.interfaceLanguage || profile.language || 'English', bio: profile.bio || '' });
     setPreview(imageUrl(profile.avatar));
     setImage(null);
     setRemoveAvatar(false);
   }, [profile]);
+  useEffect(() => { api.get('/platform/knowledge').then(({ data }) => { const configured = (data.data || []).filter(item => item.type === 'language' && item.published).map(item => item.name); setLanguages([...new Set(['English', 'Afaan Oromo', 'Amharic', 'Arabic', ...configured])]); }).catch(() => {}); }, []);
   useEffect(() => () => { if (preview.startsWith('blob:')) URL.revokeObjectURL(preview); }, [preview]);
 
   function chooseImage(file) {
@@ -91,7 +93,7 @@ export default function ProfileSettings({ profile, onSaved }) {
         <span className="profile-camera-mark"><Camera size={17}/></span>
       </section>
       <section className="profile-details-card"><div className="profile-card-heading"><div><span className="profile-section-kicker">PERSONAL DETAILS</span><h3>Account information</h3></div><span className="profile-readonly-note">Email is managed by your account</span></div>
-        <div className="profile-fields"><label>Full name<input required minLength={2} maxLength={100} value={form.name} onChange={event => setForm(current => ({ ...current, name: event.target.value }))}/></label><label>Email address<input type="email" value={profile.email || ''} readOnly/><small>Email changes are not available here.</small></label><label>Country<input required minLength={2} maxLength={80} value={form.country} onChange={event => setForm(current => ({ ...current, country: event.target.value }))}/></label><label>Preferred language<select value={form.language} onChange={event => setForm(current => ({ ...current, language: event.target.value }))}><option>English</option><option>Afaan Oromo</option><option>Amharic</option><option>Arabic</option></select></label><label className="profile-bio-field">About you <span>Optional · 500 characters</span><textarea rows={4} maxLength={500} value={form.bio} onChange={event => setForm(current => ({ ...current, bio: event.target.value }))} placeholder="A little about your learning or teaching interests"/></label></div>
+        <div className="profile-fields"><label>Full name<input required minLength={2} maxLength={100} value={form.name} onChange={event => setForm(current => ({ ...current, name: event.target.value }))}/></label><label>Email address<input type="email" value={profile.email || ''} readOnly/><small>Email changes are not available here.</small></label><label>Country<input required minLength={2} maxLength={80} value={form.country} onChange={event => setForm(current => ({ ...current, country: event.target.value }))}/></label><label>Learning language<select value={form.language} onChange={event => setForm(current => ({ ...current, language: event.target.value }))}>{languages.map(language => <option key={language}>{language}</option>)}</select><small>Used for your learning preferences.</small></label><label>Interface language<select value={form.interfaceLanguage} onChange={event => setForm(current => ({ ...current, interfaceLanguage: event.target.value }))}>{languages.map(language => <option key={language}>{language}</option>)}</select><small>Controls the language and writing direction of the interface.</small></label><label className="profile-bio-field">About you <span>Optional · 500 characters</span><textarea rows={4} maxLength={500} value={form.bio} onChange={event => setForm(current => ({ ...current, bio: event.target.value }))} placeholder="A little about your learning or teaching interests"/></label></div>
       </section>
       {(error || message) && <p className={error ? 'profile-feedback profile-feedback-error' : 'profile-feedback'} role="status">{error || <><Check size={15}/>{message}</>}</p>}
       <div className="profile-save-row"><span>Your account role and permissions are managed securely by the academy.</span><button className="profile-save-button" disabled={busy}>{busy ? 'Saving changes…' : 'Save profile changes'} <Check size={16}/></button></div>

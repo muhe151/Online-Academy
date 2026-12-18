@@ -6,6 +6,7 @@ import multer from 'multer';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import User from '../models/User.js';
+import KnowledgeEntry from '../models/KnowledgeEntry.js';
 import { auth } from '../middleware/auth.js';
 import cloudinary from '../config/cloudinary.js';
 
@@ -43,6 +44,7 @@ const publicUser = user => ({
   email: user.email,
   role: user.role,
   language: user.language,
+  interfaceLanguage: user.interfaceLanguage || user.language || 'English',
   country: user.country,
   bio: user.bio || '',
   avatar: user.avatar || '',
@@ -125,12 +127,21 @@ r.post('/register', async (req, res, next) => {
       });
     }
 
+    if (language) {
+      const defaultLanguages = ['English', 'Afaan Oromo', 'Amharic', 'Arabic'];
+      const configuredLanguage = await KnowledgeEntry.exists({ type: 'language', name: String(language).trim(), published: true });
+      if (!defaultLanguages.includes(String(language).trim()) && !configuredLanguage) {
+        return res.status(400).json({ message: 'Choose an active learning language.' });
+      }
+    }
+
     const user = await User.create({
       name,
       email,
       password: await bcrypt.hash(password, 12),
       country,
       language,
+      interfaceLanguage: language || 'English',
     });
 
     res.status(201).json({
@@ -211,7 +222,8 @@ r.put('/profile', auth, (req, res, next) => {
     const name = String(req.body.name || '').trim();
     const country = String(req.body.country || '').trim();
     const bio = String(req.body.bio || '').trim();
-    const language = String(req.body.language || 'English');
+    const language = String(req.body.language || 'English').trim();
+    const interfaceLanguage = String(req.body.interfaceLanguage || language).trim();
 
     if (name.length < 2 || name.length > 100) {
       return res.status(400).json({
@@ -231,10 +243,18 @@ r.put('/profile', auth, (req, res, next) => {
       });
     }
 
-    if (!['English', 'Afaan Oromo', 'Amharic', 'Arabic'].includes(language)) {
+    const defaultLanguages = ['English', 'Afaan Oromo', 'Amharic', 'Arabic'];
+    const configuredLanguage = await KnowledgeEntry.exists({ type: 'language', name: language, published: true });
+    if (language.length > 100 || (!defaultLanguages.includes(language) && !configuredLanguage)) {
       return res.status(400).json({
         message: 'Choose a supported account language.',
       });
+    }
+
+    const configuredInterfaceLanguage = defaultLanguages.includes(interfaceLanguage)
+      || await KnowledgeEntry.exists({ type: 'language', name: interfaceLanguage, published: true });
+    if (interfaceLanguage.length > 100 || !configuredInterfaceLanguage) {
+      return res.status(400).json({ message: 'Choose an active interface language.' });
     }
 
     let uploadedImageUrl = '';
@@ -247,6 +267,7 @@ r.put('/profile', auth, (req, res, next) => {
     req.user.name = name;
     req.user.country = country;
     req.user.language = language;
+    req.user.interfaceLanguage = interfaceLanguage;
     req.user.bio = bio;
 
     if (uploadedImageUrl) {

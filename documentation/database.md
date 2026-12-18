@@ -13,3 +13,7 @@ For production, configure backups, a restricted database user, TLS, and network 
 The new models and indexes are created by Mongoose when the backend connects. Existing users, courses, enrollments, and classroom records are not deleted or rewritten by this addition.
 
 Payment receipts keep their existing private `/receipts/:filename` API reference. New uploads store Cloudinary's authenticated asset ID and image format in `proofCloudinaryId` and `proofFormat`; the admin-only route streams a short-lived signed download. Older receipts without a Cloudinary ID continue to use their existing local file reference.
+
+## Course lesson content
+
+Course lessons continue to use the existing embedded lesson records and IDs. Lesson records can now also include up to 20,000 characters of written content and up to 10 HTTPS learning-resource links. Existing video and PDF fields remain supported, and older lessons without the new fields remain valid. No lesson migration is needed.

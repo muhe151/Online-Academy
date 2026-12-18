@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { translateText } from './localization.js';
+import { api } from './api.js';
 
 export const languages = [
   { value: 'English', label: 'English', tag: 'en' },
@@ -50,11 +51,11 @@ export function getLanguage() {
 }
 
 export function setLanguage(language) {
-  const selected = languages.some(item => item.value === language) ? language : 'English';
+  const selected = typeof language === 'string' && language.trim() ? language.trim() : 'English';
   localStorage.setItem('dalo_language', selected);
   const item = languages.find(entry => entry.value === selected);
-  document.documentElement.lang = item.tag;
-  document.documentElement.dir = selected === 'Arabic' ? 'rtl' : 'ltr';
+  document.documentElement.lang = item?.tag || 'en';
+  document.documentElement.dir = /^(arabic|العربية)$/i.test(selected) ? 'rtl' : 'ltr';
   window.dispatchEvent(new Event('dalo-language-change'));
 }
 
@@ -64,8 +65,10 @@ export function t(key) {
 
 export function LanguageSelect({ className = 'language-select' }) {
   const [language, setSelected] = useState(getLanguage);
+  const [options, setOptions] = useState(languages);
+  useEffect(() => { api.get('/platform/knowledge').then(({ data }) => { const configured = (data.data || []).filter(item => item.type === 'language' && item.published).map(item => ({ value: item.name, label: item.name, tag: 'en' })); setOptions([...new Map([...languages, ...configured].map(item => [item.value, item])).values()]); }).catch(() => {}); }, []);
   useEffect(() => { const update = () => setSelected(getLanguage()); window.addEventListener('dalo-language-change', update); return () => window.removeEventListener('dalo-language-change', update); }, []);
-  return <select className={className} aria-label="Choose language" value={language} onChange={e => setLanguage(e.target.value)}>{languages.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select>;
+  return <select className={className} aria-label="Choose language" value={language} onChange={e => setLanguage(e.target.value)}>{!options.some(item => item.value === language) && <option value={language}>{language}</option>}{options.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select>;
 }
 
 export function FontScaleSelect() {

@@ -1,7 +1,7 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from './services/api';
 import { downloadCertificatePdf } from './services/certificatePdf.js';
-import { Award, Check, CheckCircle2, FileText, Play, Printer, X, Youtube, Maximize2, Minimize2, LoaderCircle, BookOpen, Sparkles } from 'lucide-react';
+import { Award, ArrowUpRight, Check, CheckCircle2, FileText, Play, Printer, X, Youtube, Maximize2, Minimize2, LoaderCircle, BookOpen, Sparkles } from 'lucide-react';
 import './topics.css';
 
 function youtubeId(value) {
@@ -95,15 +95,17 @@ export default function LearningTopics({ enrollments = [], act }) {
       const requirements = certificateRequirements[String(course._id)];
       return <section className={`learning-course ${finished ? 'course-finished' : ''}`} key={enrollment._id}>
         <div className="learning-course-banner"><div className="learning-course-mark"><BookOpen size={20}/></div><div className="learning-course-heading"><span className="course-chip">{course.category} · {course.level}</span><h3>{course.title}</h3><p>{course.description}</p></div><div className="learning-progress-ring" style={{ '--course-progress': `${progress}%` }}><span><b>{progress}%</b><small>complete</small></span></div></div>
-        <div className="learning-progress-details"><div className="learning-progress-label"><b>{finished ? 'Course completed' : progress ? 'You’re making progress' : 'Ready when you are'}</b><span>{completed.size} of {lessons.length} lessons</span></div><div className="lesson-progress" role="progressbar" aria-label={`${course.title} progress`} aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${progress}%` }}/></div></div>
+        {(course.learningObjectives?.length>0||course.prerequisites?.length>0||course.duration)&&<div className="learning-course-details">{course.duration&&<span className="learning-course-duration">Course length · {course.duration}</span>}{course.learningObjectives?.length>0&&<div><b>What you will learn</b><ul>{course.learningObjectives.map((objective,index)=><li key={`${objective}-${index}`}>{objective}</li>)}</ul></div>}{course.prerequisites?.length>0&&<div><b>Recommended before you start</b><ul>{course.prerequisites.map((item,index)=><li key={`${item}-${index}`}>{item}</li>)}</ul></div>}</div>}<div className="learning-progress-details"><div className="learning-progress-label"><b>{finished ? 'Course completed' : progress ? 'You’re making progress' : 'Ready when you are'}</b><span>{completed.size} of {lessons.length} lessons</span></div><div className="lesson-progress" role="progressbar" aria-label={`${course.title} progress`} aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${progress}%` }}/></div></div>
         {finished && <div className={`course-completion-banner ${requirements?.eligible ? 'certificate-ready' : 'certificate-locked'}`}><span><Award size={19}/><span><b>{requirements?.eligible ? 'Course complete — certificate unlocked!' : 'All lessons complete!'}</b><small>{requirements?.eligible ? 'Course requirements are complete. Your certificate is ready.' : !requirements ? 'Checking course requirements…' : requirements.examsRequired === 0 ? 'All lessons are complete. Your certificate is ready.' : `${requirements.examsPassed} of ${requirements.examsRequired} exams passed. Pass each exam with at least ${requirements.passPercent}% to unlock your certificate.`}</small></span></span>{requirements?.eligible && <button className="certificate-trigger" onClick={() => showCertificate(course._id)}><Award size={15}/> Get certificate</button>}</div>}
         {lessons.length ? groupLessons(lessons).map(([section, unitLessons]) => {
           const unitDone = unitLessons.filter(({ lesson }) => completed.has(String(lesson._id))).length;
           return <section className="learning-unit" key={section}><header className="learning-unit-header"><div><span>LEARNING UNIT</span><h3>{section}</h3></div><small>{unitDone}/{unitLessons.length} complete</small></header>{unitLessons.map(({ lesson, index }) => {
             const isComplete = completed.has(String(lesson._id));
             return <article className={`learning-topic ${isComplete ? 'is-complete' : ''}`} key={lesson._id || index}>
-              <div className="learning-topic-title"><span>{isComplete ? <Check size={15}/> : lesson.pdfUrl ? <FileText size={15}/> : <Play size={14}/>}</span><b>{index + 1}. {lesson.title}</b>{lesson.duration && <small>{lesson.duration}</small>}{isComplete && <em>Complete</em>}</div>
+              <div className="learning-topic-title"><span>{isComplete ? <Check size={15}/> : lesson.pdfUrl || lesson.content || lesson.resources?.length ? <FileText size={15}/> : <Play size={14}/>}</span><b>{index + 1}. {lesson.title}</b>{lesson.duration && <small>{lesson.duration}</small>}{isComplete && <em>Complete</em>}</div>
               {(lesson.videoUrl || lesson.pdfUrl) && <div className="lesson-material-grid">{lesson.videoUrl && <YouTubeOpen url={lesson.videoUrl} title={lesson.title}/ >}{lesson.pdfUrl && <PdfOpen url={lesson.pdfUrl}/>}</div>}
+              {lesson.content && <div className="learning-lesson-content">{lesson.content}</div>}
+              {lesson.resources?.length > 0 && <div className="learning-lesson-resources"><b>Further learning</b>{lesson.resources.map((resource, resourceIndex) => <a key={`${resource.url}-${resourceIndex}`} href={resource.url} target="_blank" rel="noreferrer">{resource.title || resource.url}<ArrowUpRight size={13}/></a>)}</div>}
               {!isComplete && <div className="lesson-completion-action"><span>Finished studying this lesson?</span><button className="lesson-complete" onClick={() => completeLesson(course, lesson)}><CheckCircle2 size={14}/> Mark complete</button></div>}
             </article>;
           })}</section>;

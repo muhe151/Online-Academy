@@ -4,7 +4,7 @@ const schema = new mongoose.Schema({
   type: {
     type: String,
     required: true,
-    enum: ['category', 'subject', 'language', 'program', 'curriculum', 'grade', 'textbook', 'chapter', 'level', 'path', 'resource', 'announcement', 'gallery'],
+    enum: ['category', 'subject', 'language', 'program', 'curriculum', 'grade', 'textbook', 'chapter', 'module', 'topic', 'level', 'path', 'resource', 'announcement', 'gallery'],
     index: true,
   },
   name: { type: String, required: true, trim: true, maxlength: 160 },
