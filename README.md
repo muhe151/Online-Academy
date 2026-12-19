@@ -31,7 +31,7 @@ For deployment to Vercel with a persistent Express/Socket.IO backend, MongoDB At
 - Persisted English, Afaan Oromo, Amharic, and Arabic language preferences, right-to-left direction for Arabic, and adjustable interface text scaling.
 - Paid enrollment unlocks only after an administrator verifies the receipt. Admin configured methods are manual instructions; automatic Telebirr, Chapa, Stripe, and PayPal checkout still needs provider credentials and webhooks.
 
-This is an advanced local foundation, not a complete production platform. OAuth, email verification and recovery, real payment gateway checkout/webhooks, and broader moderation tools still need implementation and provider configuration. Payment methods in the dashboard are admin configured payment instructions with manual receipt review. LiveKit rooms require a deployed LiveKit service and keys. Review security and operational settings before using real learner data.
+This is an advanced local foundation, not a complete production platform. Google and Facebook sign-in are implemented and require provider configuration. Optional Resend email sends welcome and sign-in notifications; email verification and password recovery, real payment gateway checkout/webhooks, and broader moderation tools still need implementation. Payment methods in the dashboard are admin configured payment instructions with manual receipt review. LiveKit rooms require a deployed LiveKit service and keys. Review security and operational settings before using real learner data.
 
 ## Administrator and LiveKit
 

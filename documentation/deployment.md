@@ -53,13 +53,18 @@ Set these in the backend host's environment/secret manager, not in GitHub files:
 | `LIVEKIT_URL` | Existing LiveKit project's `wss://...` WebSocket URL. |
 | `LIVEKIT_API_KEY` | Existing LiveKit API key. |
 | `LIVEKIT_API_SECRET` | Existing LiveKit API secret. |
+| `GOOGLE_CLIENT_ID` | Google OAuth web client ID. Must match frontend `VITE_GOOGLE_CLIENT_ID`. |
+| `FACEBOOK_APP_ID` | Facebook app ID. Must match frontend `VITE_FACEBOOK_APP_ID`. |
+| `FACEBOOK_APP_SECRET` | Facebook app secret. Keep it server-side. |
+| `RESEND_API_KEY` | Optional Resend API key for account welcome and sign-in notification emails. |
+| `EMAIL_FROM` | Optional verified sender, such as `Dalo Academy <accounts@example.com>`. Set with `RESEND_API_KEY` to enable email delivery. |
 | `PAYMENT_CURRENCY` | Existing configured currency, if you want to override the default. |
 | `EXAM_DASHBOARD_RETENTION_HOURS` | Optional existing exam display setting. |
 | `COURSE_EXAM_PASS_PERCENT` | Optional existing certificate pass threshold. |
 
 `CLIENT_ORIGIN` is still supported for a single origin; `CORS_ORIGINS` is recommended for production and takes precedence. The backend rejects production startup if MongoDB, a 32-character JWT secret, or an allowed frontend origin is missing. Rotate credentials through the provider consoles if they are ever exposed.
 
-Google and Facebook OAuth callback URLs are not configurable because OAuth login/callback handlers are not implemented in this repository. The current login is email/password with JWT. Payments currently support manual payment instructions and administrator receipt review, not provider checkout/webhooks.
+Email/password login and registration work alongside optional Google and Facebook sign-in. The app uses Google Identity Services ID tokens and the Facebook JavaScript SDK, so no OAuth callback URL is needed. Also configure frontend `VITE_GOOGLE_CLIENT_ID` and/or `VITE_FACEBOOK_APP_ID` in Vercel, matching the backend IDs above, then rebuild. Add the deployed frontend domain to each provider's authorized JavaScript origins or app domains. Resend welcome emails are sent after registration and sign-in notifications after login; configure both email variables above to enable delivery. Payments currently support manual payment instructions and administrator receipt review, not provider checkout/webhooks.
 
 ## Connecting and checking the deployment
 

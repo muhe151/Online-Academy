@@ -9,6 +9,7 @@ import User from '../models/User.js';
 import KnowledgeEntry from '../models/KnowledgeEntry.js';
 import { auth } from '../middleware/auth.js';
 import cloudinary from '../config/cloudinary.js';
+import { sendAccountNotification } from '../services/email.js';
 
 const r = Router();
 
@@ -148,6 +149,7 @@ r.post('/register', async (req, res, next) => {
       token: sign(user),
       user: publicUser(user),
     });
+    void sendAccountNotification(user, 'Welcome to Dalo Academy', 'Welcome to Dalo Academy', 'Your account is ready. Sign in any time to continue learning.');
   } catch (error) {
     next(error);
   }
@@ -177,6 +179,61 @@ r.post('/login', async (req, res, next) => {
       token: sign(user),
       user: publicUser(user),
     });
+    void sendAccountNotification(user, 'New sign-in to your Dalo Academy account', 'A new sign-in was detected', 'Your Dalo Academy account was just signed into. If this was you, no action is needed.');
+  } catch (error) {
+    next(error);
+  }
+});
+
+r.post('/oauth/:provider', async (req, res, next) => {
+  try {
+    const { provider } = req.params;
+    const credential = String(req.body.credential || '');
+    if (!['google', 'facebook'].includes(provider) || !credential) {
+      return res.status(400).json({ message: 'Choose Google or Facebook and try again.' });
+    }
+
+    let identity;
+    if (provider === 'google') {
+      if (!process.env.GOOGLE_CLIENT_ID) return res.status(503).json({ message: 'Google sign-in is not configured yet.' });
+      const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+      const payload = response.ok ? await response.json() : null;
+      if (!payload || payload.aud !== process.env.GOOGLE_CLIENT_ID || payload.email_verified !== 'true') {
+        return res.status(401).json({ message: 'Google could not verify this account. Try again.' });
+      }
+      identity = { id: payload.sub, email: payload.email, name: payload.name || payload.email.split('@')[0], avatar: payload.picture || '' };
+    } else {
+      const appId = process.env.FACEBOOK_APP_ID;
+      const appSecret = process.env.FACEBOOK_APP_SECRET;
+      if (!appId || !appSecret) return res.status(503).json({ message: 'Facebook sign-in is not configured yet.' });
+      const appToken = `${appId}|${appSecret}`;
+      const debugResponse = await fetch(`https://graph.facebook.com/debug_token?input_token=${encodeURIComponent(credential)}&access_token=${encodeURIComponent(appToken)}`);
+      const debug = debugResponse.ok ? await debugResponse.json() : null;
+      if (!debug?.data?.is_valid || debug.data.app_id !== appId) return res.status(401).json({ message: 'Facebook could not verify this account. Try again.' });
+      const profileResponse = await fetch(`https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token=${encodeURIComponent(credential)}`);
+      const profile = profileResponse.ok ? await profileResponse.json() : null;
+      if (!profile?.id || !profile.email) return res.status(400).json({ message: 'Facebook did not provide an email address. Use email and password instead.' });
+      identity = { id: profile.id, email: profile.email, name: profile.name || profile.email.split('@')[0], avatar: profile.picture?.data?.url || '' };
+    }
+
+    const providerField = provider === 'google' ? 'googleId' : 'facebookId';
+    let user = await User.findOne({ [providerField]: identity.id });
+    let created = false;
+    if (!user) {
+      user = await User.findOne({ email: identity.email.toLowerCase() });
+      if (user) {
+        user[providerField] = identity.id;
+        user.emailVerified = true;
+        if (!user.avatar && identity.avatar) user.avatar = identity.avatar;
+        await user.save();
+      } else {
+        user = await User.create({ name: identity.name, email: identity.email, [providerField]: identity.id, password: '', emailVerified: true, avatar: identity.avatar });
+        created = true;
+      }
+    }
+    if (user.status !== 'active') return res.status(403).json({ message: 'This account has been suspended.' });
+    res.json({ token: sign(user), user: publicUser(user) });
+    void sendAccountNotification(user, created ? 'Welcome to Dalo Academy' : 'New sign-in to your Dalo Academy account', created ? 'Welcome to Dalo Academy' : 'A new sign-in was detected', created ? 'Your account is ready. Sign in any time to continue learning.' : 'Your Dalo Academy account was just signed into. If this was you, no action is needed.');
   } catch (error) {
     next(error);
   }
