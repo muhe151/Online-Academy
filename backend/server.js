@@ -85,9 +85,9 @@ io.use(async (socket, next) => {
     const token = socket.handshake.auth?.token;
     if (!token) return next(new Error('Authentication required'));
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.sub).select('name status');
+    const user = await User.findById(decoded.sub).select('name status role');
     if (!user || user.status !== 'active') return next(new Error('Account unavailable'));
-    socket.user = { sub: String(user._id), name: user.name };
+    socket.user = { sub: String(user._id), name: user.name, role: user.role };
     next();
   } catch {
     next(new Error('Invalid session'));
@@ -96,6 +96,8 @@ io.use(async (socket, next) => {
 
 io.on('connection', socket => {
   socket.join('public');
+  socket.join('user:' + socket.user.sub);
+  if (socket.user.role === 'admin') socket.join('admins');
   let lastMessage = 0;
   socket.on('public-message', async (text, ack) => {
     const reply = typeof ack === 'function' ? ack : () => {};

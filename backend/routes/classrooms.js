@@ -4,6 +4,7 @@ import { AccessToken, RoomServiceClient } from 'livekit-server-sdk';
 import Classroom from '../models/Classroom.js';
 import Course from '../models/Course.js';
 import Enrollment from '../models/Enrollment.js';
+import ClassroomAttendance from '../models/ClassroomAttendance.js';
 import { allow } from '../middleware/auth.js';
 
 const r = Router();
@@ -216,13 +217,14 @@ r.post('/:id/token', async (req, res, next) => {
     token.addGrant({ roomJoin: true, room: classroom.roomName, canPublish: true, canSubscribe: true });
     classroom.status = 'live';
     await classroom.save();
+    if (req.user.role === 'student') await ClassroomAttendance.findOneAndUpdate({ classroom: classroom._id, student: req.user._id }, { $setOnInsert: { classroom: classroom._id, course: classroom.course._id, student: req.user._id }, $push: { sessions: { joinedAt: new Date() } } }, { upsert: true, new: true, setDefaultsOnInsert: true });
     res.json({ url: process.env.LIVEKIT_URL, token: await token.toJwt(), room: classroom.roomName, classroomId: classroom._id, role: req.user.role, identity: String(req.user._id) });
   } catch (error) {
     next(error);
   }
 });
 
-r.get('/:id/participants', allow('teacher', 'admin'), async (req, res, next) => {
+r.post('/:id/leave', async (req, res, next) => { try { const attendance = await ClassroomAttendance.findOne({ classroom: req.params.id, student: req.user._id }); if (!attendance) return res.status(404).json({ message: 'Attendance record not found.' }); const session = [...attendance.sessions].reverse().find(item => !item.leftAt); if (session) { session.leftAt = new Date(); await attendance.save(); } res.json({ ok: true }); } catch (error) { next(error); } });r.get('/:id/participants', allow('teacher', 'admin'), async (req, res, next) => {
   try {
     const classroom = await Classroom.findById(req.params.id).populate('course', 'teacher');
     if (!classroom) return res.status(404).json({ message: 'Classroom not found.' });
