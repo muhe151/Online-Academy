@@ -11,8 +11,8 @@ const schema = new mongoose.Schema({
     x: { type: String, default: '' },
   },
   homeImages: {
-    hero: { storageName: { type: String, default: '' }, mimetype: { type: String, default: '' }, originalName: { type: String, default: '' } },
-    courseCover: { storageName: { type: String, default: '' }, mimetype: { type: String, default: '' }, originalName: { type: String, default: '' } },
+    hero: { storageName: { type: String, default: '' }, mimetype: { type: String, default: '' }, originalName: { type: String, default: '' }, cloudinaryId: { type: String, default: '' }, cloudinaryUrl: { type: String, default: '' } },
+    courseCover: { storageName: { type: String, default: '' }, mimetype: { type: String, default: '' }, originalName: { type: String, default: '' }, cloudinaryId: { type: String, default: '' }, cloudinaryUrl: { type: String, default: '' } },
   },
 }, { timestamps: true });
 
