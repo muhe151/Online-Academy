@@ -19,6 +19,8 @@ const schema = new mongoose.Schema({
     originalName: { type: String, default: '' },
     mimetype: { type: String, default: '' },
     size: { type: Number, default: 0 },
+    cloudinaryId: { type: String, default: '' },
+    cloudinaryFormat: { type: String, default: '' },
   },
   published: { type: Boolean, default: true, index: true },
   order: { type: Number, default: 0 },
